@@ -246,7 +246,13 @@
     <div class="pengajuan-frame-wrap" id="pengajuanFrameWrap">
       <div class="pengajuan-frame-header">
         <span>📝 Form Pengajuan SIKARA</span>
-        <a href="https://ee-eu.kobotoolbox.org/i/R1jVf2Hi" target="_blank">Buka di tab baru ↗</a>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <a href="https://ee-eu.kobotoolbox.org/i/R1jVf2Hi" target="_blank">Buka di tab baru ↗</a>
+          <button id="pengajuanCloseBtn" style="background:var(--teal); color:#fff; border:none; font-size:11px; font-weight:700; padding:6px 12px; border-radius:7px; cursor:pointer; font-family:inherit;">✓ Selesai, Tutup Form</button>
+        </div>
+      </div>
+      <div style="padding:8px 14px; background:var(--amber-bg); border-bottom:1px solid var(--border); font-size:11px; color:#8a6100;">
+        ℹ️ Sudah klik <b>Submit</b> di dalam form? Klik <b>"✓ Selesai, Tutup Form"</b> di atas untuk kembali ke dashboard.
       </div>
       <iframe class="pengajuan-iframe" id="pengajuanIframe" src="" loading="lazy"></iframe>
     </div>
@@ -547,16 +553,29 @@ pengajuanTab.addEventListener('click', function() {
   }
 });
 
+function closePengajuanPanel(fromAutoDetect) {
+  pengajuanFrameWrap.classList.remove('open');
+  pengajuanTab.classList.remove('open');
+  iframeLoaded = false;
+  pengajuanIframe.src = '';
+  if (fromAutoDetect) {
+    showToast('Form berhasil disubmit!', 'Hasil RBA telah tersimpan dan akan dikirim ke email agen.');
+  } else {
+    showToast('Form ditutup', 'Jika Anda sudah submit, hasil akan segera muncul di "Cari Kapal".');
+  }
+}
+
+document.getElementById('pengajuanCloseBtn').addEventListener('click', function() {
+  closePengajuanPanel(false);
+});
+
 // Tutup otomatis panel form begitu Enketo mengirim sinyal "submissionsuccess"
 window.addEventListener('message', function(event) {
   if (event.origin !== 'https://ee-eu.kobotoolbox.org') return;
   if (event.data && event.data.enketoEvent === 'submissionsuccess') {
-    pengajuanFrameWrap.classList.remove('open');
-    pengajuanTab.classList.remove('open');
-    iframeLoaded = false;
-    pengajuanIframe.src = '';
-    showToast('Form berhasil disubmit!', 'Hasil RBA telah tersimpan dan akan dikirim ke email agen.');
+    closePengajuanPanel(true);
   }
+
 });
 
 // --- DAFTAR NEGARA TERJANGKIT ---
